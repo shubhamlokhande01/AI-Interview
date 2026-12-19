@@ -5,6 +5,7 @@ import { TabStore } from '@/store/tabStore';
 import { useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom'
 import { Spinner } from './ui/spinner';
+import { API_URL } from '@/lib/api';
 
 
 const InterviewCards = () => {
@@ -18,7 +19,7 @@ const InterviewCards = () => {
   useEffect(() => {
     const func = async () => {
       try {
-        const resp = await axios.get(`http://localhost:3000/interview/getAll/${localStorage.getItem("userUid")}`)
+        const resp = await axios.get(`${API_URL}/interview/getAll/${localStorage.getItem("userUid")}`)
           .then((res) => {
             // console.log("interviews:", res);
             setData(res.data.data)

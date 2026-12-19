@@ -8,6 +8,7 @@ import { Zap, Mail, Lock, ArrowRight } from "lucide-react"
 import { FcGoogle } from 'react-icons/fc'
 import { loginWithGoogle } from "@/services/authService"
 import axios from "axios"
+import { API_URL } from "@/lib/api"
 
 export default function Login() {
   const [email, setEmail] = useState("")
@@ -38,13 +39,13 @@ export default function Login() {
       console.log(resp)
       localStorage.setItem("userUid", resp.uid)
       localStorage.setItem("name", resp.displayName)
-      const isExists = await axios.get(`http://localhost:3000/user/get/${localStorage.getItem("userUid")}`)
+      const isExists = await axios.get(`${API_URL}/user/get/${localStorage.getItem("userUid")}`)
         .then((res) => {
           console.log(true)
         })
         .catch(async (e) => {
           console.log(false)
-          const addUser = await axios.post('http://localhost:3000/user/add', { name: resp.displayName, email: resp.email, firebaseId: resp.uid })
+          const addUser = await axios.post(`${API_URL}/user/add`, { name: resp.displayName, email: resp.email, firebaseId: resp.uid })
           .then(res => console.log("user added!"));
         })
       navigate("/dashboard")

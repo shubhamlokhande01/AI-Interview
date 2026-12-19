@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { useNavigate } from 'react-router-dom';
 import { Spinner } from './ui/spinner';
+import { API_URL } from '@/lib/api';
 
 
 
@@ -15,7 +16,7 @@ const QuizCards = () => {
   useEffect(() => {
     const func = async () => {
       try {
-        const resp = await axios.get(`http://localhost:3000/quiz/findByIsCompleted/${localStorage.getItem("userUid")}`)
+        const resp = await axios.get(`${API_URL}/quiz/findByIsCompleted/${localStorage.getItem("userUid")}`)
         .then((res) => {
         console.log(res)
         setQuiz(res.data)

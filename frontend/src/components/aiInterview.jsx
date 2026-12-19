@@ -7,12 +7,16 @@ import { PhoneOff, Mic } from "lucide-react"
 import { Spinner } from "./ui/spinner"
 
 
+import { API_URL } from "@/lib/api"
+
 const messages = [
     "Generating Results...",
     "Evaluating...",
     "Almost done..."
 ]
-const vapi = new Vapi(import.meta.env.VITE_VAPI_PUBLIC_KEY)
+const vapi = import.meta.env.VITE_VAPI_PUBLIC_KEY
+    ? new Vapi(import.meta.env.VITE_VAPI_PUBLIC_KEY)
+    : null
 
 export default function AiInterview() {
     const [isCompleted, setIsCompleted] = useState(false);
@@ -50,11 +54,11 @@ export default function AiInterview() {
                 setAnswers(prev => [...prev, currentAnswer.trim()])
                 setCurrentAnswer("")
             }
-            await vapi.stop()
+            if (vapi) await vapi.stop()
 
-            const updateResp = await axios.put(`http://localhost:3000/interview/update/${interviewId}`)
+            const updateResp = await axios.put(`${API_URL}/interview/update/${interviewId}`)
             console.log("update: ", updateResp);
-            const answerResp = await axios.post("http://localhost:3000/answers/add", { interviewId: interviewId, answers: answers })
+            const answerResp = await axios.post(`${API_URL}/answers/add`, { interviewId: interviewId, answers: answers })
                 .then(res => navigate('/postinterview', { state: { interviewId: interviewId } }))
                 .catch(r => navigate('/dashboard'));
         }
@@ -115,17 +119,11 @@ export default function AiInterview() {
                 }
             }
         }
+        if (!vapi) return
         vapi.on("message", handler)
         return () => vapi.off("message", handler)
 
     }, [currentAnswer])
-
-    useEffect(() => {
-        const func = async () => {
-            const resp = await axios.get(`/http://localhost:3000/interview/update/${interviewId}`);
-            console.log("resp: ", resp);
-        }
-    }, [])
 
     const parsedQuestionsRef = useRef([])
 
@@ -136,22 +134,24 @@ export default function AiInterview() {
     }, [questions])  //uncomment to start interview
 
     useEffect(() => {
+        if (!interviewId) return
         const func = async () => {
-            await axios.get(`http://localhost:3000/questions/${interviewId}`).then(res => {
+            await axios.get(`${API_URL}/questions/${interviewId}`).then(res => {
                 setQuestions(res.data.data)
                 console.log(res);
             }).catch(e => console.error(e));
         }
         func();
-    }, [])
+    }, [interviewId])
 
     useEffect(() => {
+        if (!interviewId) return
         async function func() {
-            const resp = await axios.get(`http://localhost:3000/interview/getById/${interviewId}`);
+            const resp = await axios.get(`${API_URL}/interview/getById/${interviewId}`);
             setInterview(resp.data.data)
         }
         func();
-    })
+    }, [interviewId])
 
     const startInterview = async () => {
         const assistantOptions = {
@@ -211,6 +211,10 @@ Key Guidelines:
                 ],
             },
         }
+        if (!vapi) {
+            console.error("Missing VITE_VAPI_PUBLIC_KEY environment variable.")
+            return
+        }
         try {
             await vapi.start(assistantOptions)
             setIsActive(true)
@@ -264,9 +268,9 @@ Key Guidelines:
   ${userSpeaking ? "bg-blue-500 text-white animate-pulse ring-4 ring-blue-300" : "bg-blue-500 text-white"}
 `}>
 
-                            {localStorage.getItem("name").charAt(0).toUpperCase()}
+                            {(localStorage.getItem("name") || "U").charAt(0).toUpperCase()}
                         </div>
-                        <div className="text-zinc-700 font-medium">{localStorage.getItem("name")}</div>
+                        <div className="text-zinc-700 font-medium">{localStorage.getItem("name") || "Candidate"}</div>
                     </div>
                 </div>
 
@@ -284,7 +288,6 @@ Key Guidelines:
                     <div className="text-zinc-500 text-sm">Interview in Progress...</div>
                 </div>
             </div>
-            )
         </div>
     )
 }

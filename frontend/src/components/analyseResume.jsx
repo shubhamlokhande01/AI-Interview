@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import ScoreCircle from './ui/scoreCircle'
 import { Spinner } from './ui/spinner'
+import { API_URL } from '@/lib/api'
 
 const messages = [
   "Getting ATS ready...",
@@ -29,7 +30,7 @@ const AnalyseResume = () => {
 
     try {
       setLoading(true)
-      const res = await axios.post('http://localhost:3000/resume/upload', formData)
+      const res = await axios.post(`${API_URL}/resume/upload`, formData)
         .then((resp) => setResume(resp.data.resume))
         .catch((e) => { return (<div>something went wrong please try again</div>) })
     } finally {

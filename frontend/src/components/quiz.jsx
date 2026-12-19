@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import ScoreCircle from './ui/scoreCircle'
 import { Button } from './ui/button'
+import { API_URL } from '@/lib/api'
 
 const Quiz = () => {
     const { state } = useLocation()
@@ -19,7 +20,7 @@ const Quiz = () => {
         if (!quizId) return
 
         const loadQuestions = async () => {
-            const resp = await axios.get(`http://localhost:3000/quiz/questions/getAll/${quizId}`)
+            const resp = await axios.get(`${API_URL}/quiz/questions/getAll/${quizId}`)
             .then((res) => {
                 setQuestions(res.data.data)
                 console.log(res.data.data)
@@ -54,12 +55,12 @@ const Quiz = () => {
             }))
         }
 
-        const res = await axios.post("http://localhost:3000/quiz/answers/add", payload)
+        const res = await axios.post(`${API_URL}/quiz/answers/add`, payload)
         console.log(res)
         setScore(res.data.score)
         setIsSubmitted(true)
 
-        const resp = await axios.put(`http://localhost:3000/quiz/update/${quizId}`)
+        const resp = await axios.put(`${API_URL}/quiz/update/${quizId}`)
         console.log(resp)
 
         navigate('/quizResult', { state: { score: res.data.score, noOfQuestions: questions.length } })

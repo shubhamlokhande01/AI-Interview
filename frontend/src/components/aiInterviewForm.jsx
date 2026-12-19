@@ -13,6 +13,8 @@ const messages = [
     "Generating interview questions...",
     "Getting interview ready..."
 ]
+import { API_URL } from "@/lib/api"
+
 const AiInterviewForm = () => {
     const [interviewTopic, setInterviewTopic] = useState("")
     const [experience, setExperience] = useState("")
@@ -44,7 +46,7 @@ const AiInterviewForm = () => {
 
     const handleSubmit = async () => {
         setLoading(true)
-        const resp = await axios.post('http://localhost:3000/interview/add', { userId: localStorage.getItem("userUid"), topic: interviewTopic, experience: experience, skills: skills });
+        const resp = await axios.post(`${API_URL}/interview/add`, { userId: localStorage.getItem("userUid"), topic: interviewTopic, experience: experience, skills: skills });
         setTrigger();
         console.log(resp);
         navigate('/ai-interview', { state: { interviewId: resp.data.data._id } })

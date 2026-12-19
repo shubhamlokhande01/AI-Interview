@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { FcGoogle } from "react-icons/fc"
 import { loginWithGoogle } from "@/services/authService"
 import axios from "axios"
+import { API_URL } from "@/lib/api"
 
 export default function Signup() {
   const [name, setName] = useState("")
@@ -28,7 +29,7 @@ export default function Signup() {
       const resp = await signup(name, email, password, role)
       localStorage.setItem("userUid", resp.uid)
       localStorage.setItem("name", resp.displayName)
-      const dbResp = await axios.post('http://localhost:3000/user/add', { name: name, email: email, firebaseId: resp.uid });
+      const dbResp = await axios.post(`${API_URL}/user/add`, { name: name, email: email, firebaseId: resp.uid });
       console.log(dbResp)
 
       if (dbResp.data.success) {
@@ -47,7 +48,7 @@ export default function Signup() {
       console.log(resp);
       localStorage.setItem("userUid", resp.uid)
       localStorage.setItem("name", resp.displayName)
-     const dbResp = await axios.post('http://localhost:3000/user/add', { name: resp.displayName, email: resp.email, firebaseId: resp.uid });
+     const dbResp = await axios.post(`${API_URL}/user/add`, { name: resp.displayName, email: resp.email, firebaseId: resp.uid });
       console.log(dbResp)
       if (dbResp.data.success) {
         navigate("/dashboard")
@@ -138,7 +139,7 @@ export default function Signup() {
               {isLoading ? "Creating account..." : "Create account"}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
-            <Button onClick={handleSignupWithGoogle} variant="outline" className="w-full">
+            <Button type="button" onClick={handleSignupWithGoogle} variant="outline" className="w-full">
               <FcGoogle /> Sign up with Google
             </Button>
 

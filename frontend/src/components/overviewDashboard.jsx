@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ScoreCircle from './ui/scoreCircle'
 import { Spinner } from './ui/spinner'
+import { API_URL } from '@/lib/api'
 
 const OverviewDashboard = () => {
     const [data, setData] = useState([])
@@ -13,13 +14,13 @@ const OverviewDashboard = () => {
 
     useEffect(() => {
         const func = async () => {
-            const resp = await axios.get(`http://localhost:3000/interview/getInterviewsForDashboard/${localStorage.getItem("userUid")}`)
+            const resp = await axios.get(`${API_URL}/interview/getInterviewsForDashboard/${localStorage.getItem("userUid")}`)
                 .then(res => {
                     setIsLoading(false);
                     console.log(res)
                     const result = Array.isArray(res.data.data) ? res.data.data : Object.values(res.data.data)
                     setData(result)
-                    setScore(Math.round(res.data.avgScore))
+                    setScore(Math.round(res.data.avgScore || 0))
                     setQuiz(res.data.quizResp)
                 })
         }
@@ -30,7 +31,7 @@ const OverviewDashboard = () => {
     const getQuizResult = async (quizId, noOfQuestions) => {
         try {
             console.log(quizId)
-            const resp = await axios.get(`http://localhost:3000/quiz/results/${quizId}`)
+            const resp = await axios.get(`${API_URL}/quiz/results/${quizId}`)
             navigate('/quizResult', { state: { score: resp.data.score, noOfQuestions: noOfQuestions } })
         } catch (e) {
             console.log(e.message);

@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom"
 import ScoreCircle from "./ui/scoreCircle"
 import { Button } from "./ui/button"
 import { Spinner } from "./ui/spinner"
+import { API_URL } from "@/lib/api"
 
 const PostInterview = () => {
     const { state } = useLocation()
@@ -17,17 +18,17 @@ const PostInterview = () => {
         const fetchResult = async () => {
             try {
                 const resp = await axios.get(
-                    `http://localhost:3000/results/getByInterviewId/${interviewId}`
+                    `${API_URL}/results/getByInterviewId/${interviewId}`
                 ).then(res => setResult(res.data.data))
                     .catch(async (e) => {
                         console.log(e);
                         //call generate result
-                        const again = await axios.get(`http://localhost:3000/results/generateAfterFailure/${interviewId}`)
+                        const again = await axios.get(`${API_URL}/results/generateAfterFailure/${interviewId}`)
                             .then(res => {
                                 console.log(res.data);
                                 setResult(res.data.data)
                             })
-                            .catch(e => setError(e.data.message))
+                            .catch(e => setError(e.response?.data?.message || e.message))
                         //set messages like" results not found" generating again...
 
                     })

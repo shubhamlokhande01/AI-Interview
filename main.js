@@ -15,8 +15,12 @@ dotenv.config()
 const app = express()
 
 app.use(express.json())
+const allowedOrigins = [
+  'http://localhost:5173',
+  ...(process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(',').map(s => s.trim()) : [])
+]
 app.use(cors({
-  origin: 'http://localhost:5173',
+  origin: allowedOrigins,
   methods: ['GET','POST','PUT','DELETE','OPTIONS'],
   allowedHeaders: ['Content-Type','Authorization'],
   credentials: true
@@ -39,4 +43,4 @@ mongoose.connect(process.env.MONGO_URI)
 .catch(err => console.log(err))
 
 
-app.listen(3000);
+app.listen(process.env.PORT || 3000);

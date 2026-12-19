@@ -1,6 +1,7 @@
 import axios from 'axios'
 import React, { useEffect, useState } from 'react'
 import { FaPencilAlt } from 'react-icons/fa'
+import { API_URL } from '@/lib/api'
 
 const Profile = () => {
     const [user, setUser] = useState(null)
@@ -9,7 +10,7 @@ const Profile = () => {
 
     useEffect(() => {
         const func = async () => {
-            await axios.get(`http://localhost:3000/user/get/${localStorage.getItem("userUid")}`)
+            await axios.get(`${API_URL}/user/get/${localStorage.getItem("userUid")}`)
                 .then((res) => {
                     setUser(res.data.data)
                     setForm({ name: res.data.data.name, email: res.data.data.email })
@@ -20,7 +21,7 @@ const Profile = () => {
     }, [])
 
     const handleSave = async () => {
-        await axios.put('http://localhost:3000/user/update', {
+        await axios.put(`${API_URL}/user/update`, {
             userId: localStorage.getItem("userUid"),
             name: form.name,
             email: form.email

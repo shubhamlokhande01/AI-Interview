@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { useNavigate } from 'react-router-dom'
 import { Spinner } from './ui/spinner'
+import { API_URL } from '@/lib/api'
 
 const messages = [
     "Generating quiz questions...",
@@ -22,7 +23,7 @@ const InterviewQuizForm = () => {
     const navigate = useNavigate()
     const handleClick = async () => {
         setIsSubmitting(true)
-        const resp = await axios.post("http://localhost:3000/quiz/add", { topic: topic, noOfQuestions: noOfQuestions, userId: localStorage.getItem("userUid") });
+        const resp = await axios.post(`${API_URL}/quiz/add`, { topic: topic, noOfQuestions: noOfQuestions, userId: localStorage.getItem("userUid") });
         console.log(resp);
         if (resp.data.success) {
             navigate('/quiz', { state: { quizId: resp.data.data._id } });

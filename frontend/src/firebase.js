@@ -1,7 +1,6 @@
 import { initializeApp } from "firebase/app"
 import { getAuth } from "firebase/auth"
 
-
 const firebaseConfig = {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
     authDomain: import.meta.env.VITE_AUTH_DOMAIN,
@@ -11,6 +10,13 @@ const firebaseConfig = {
     appId: import.meta.env.VITE_APP_ID,
     measurementId: import.meta.env.VITE_MEASUREMENT_ID
 };
+
+if (!firebaseConfig.apiKey) {
+    console.error(
+        "Missing Firebase environment variables (VITE_FIREBASE_API_KEY, etc.). " +
+        "Add them in Vercel Project Settings -> Environment Variables and redeploy."
+    );
+}
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
