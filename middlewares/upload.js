@@ -7,7 +7,7 @@ dotenv.config()
 export const upload = multer({
   storage: multerS3({
     s3,
-    bucket: process.env.AWS_BUCKET,
+    bucket: process.env.AWS_BUCKET || 'not-configured',
     contentType: multerS3.AUTO_CONTENT_TYPE,
     key: (_, file, cb) => {
       const filename = `${Date.now()}-${file.originalname}`

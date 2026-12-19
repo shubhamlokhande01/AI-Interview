@@ -17,7 +17,8 @@ const app = express()
 app.use(express.json())
 const allowedOrigins = [
   'http://localhost:5173',
-  ...(process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(',').map(s => s.trim()) : [])
+  'https://ai-interview01.vercel.app',
+  ...(process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(',').map(s => s.trim().replace(/\/+$/, '')) : [])
 ]
 app.use(cors({
   origin: allowedOrigins,
@@ -25,6 +26,31 @@ app.use(cors({
   allowedHeaders: ['Content-Type','Authorization'],
   credentials: true
 }))
+
+let dbPromise = null
+const connectDB = () => {
+  if (mongoose.connection.readyState === 1) return Promise.resolve()
+  if (!dbPromise) {
+    dbPromise = mongoose.connect(process.env.MONGO_URI)
+      .then(() => console.log("database connected"))
+      .catch(err => {
+        dbPromise = null
+        console.log(err)
+        throw err
+      })
+  }
+  return dbPromise
+}
+
+app.use(async (req, res, next) => {
+  if (req.path === '/') return next()
+  try {
+    await connectDB()
+    next()
+  } catch (err) {
+    res.status(500).json({ success: false, message: "Database connection failed" })
+  }
+})
 
 app.use('/questions', questionRoute)
 app.use('/interview', interviewRoute);
@@ -37,10 +63,9 @@ app.get('/', (req, resp) => {
     resp.json("hello world");
 })
 
+if (!process.env.VERCEL) {
+  connectDB().catch(() => {})
+  app.listen(process.env.PORT || 3000)
+}
 
-mongoose.connect(process.env.MONGO_URI)
-.then(() => console.log("database connected"))
-.catch(err => console.log(err))
-
-
-app.listen(process.env.PORT || 3000);
+export default app
